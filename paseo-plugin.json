@@ -1,0 +1,6 @@
+{
+  "id": "go-to-session",
+  "name": "Go to session",
+  "description": "Ask an agent to take you to a live session (\"go to the paseo lead\"), or search live sessions from the Command Center.",
+  "requirements": { "paseo": ">=0.14.0" }
+}
