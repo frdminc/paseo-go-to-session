@@ -26,3 +26,16 @@ test("unmount cancels before the next page even when the SDK ignores abort", asy
   }, controller.signal), {name:"AbortError"});
   assert.equal(calls,1);
 });
+
+import { setPending, takePending } from "./server/state.ts";
+test("a delayed acknowledgement preserves a newer request for the same agent", () => {
+  const jump = {agentId:"abc",title:"lead",at:42};
+  setPending(jump);
+  const old = takePending();
+  setPending(jump);
+  const newer = takePending();
+  takePending(old.requestId);
+  assert.deepEqual(takePending(),newer);
+  takePending(newer.requestId);
+  assert.equal(takePending(),null);
+});

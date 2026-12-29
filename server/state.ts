@@ -1,5 +1,11 @@
-// One pending request per host. In memory: a restart drops it, which is fine for a nudge.
+import { randomUUID } from "node:crypto";
+
+// One ephemeral pending request per host. Only its own acknowledgement can remove it.
 export interface GoRequest { agentId: string; title: string; at: number }
-let pending: GoRequest | null = null;
-export const setPending = (r: GoRequest) => { pending = r; };
-export const takePending = (clear: boolean) => { const r = pending; if (clear) pending = null; return r; };
+let pending: (GoRequest & { requestId: string }) | null = null;
+export const setPending = (r: GoRequest) => { pending = { ...r, requestId: randomUUID() }; };
+export function takePending(ackId?: string) {
+  const request = pending;
+  if (request && request.requestId === ackId) pending = null;
+  return request;
+}

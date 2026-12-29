@@ -18,11 +18,11 @@ export function GoScreen({ params, navigation }: PluginScreenProps) {
     if (params.agentId) { navigation.openAgent({ agentId: params.agentId }); return; }
     if (params.requested !== "yes") return;
     let live = true;
-    void takePending({ clear: false }).then(({request}) => {
+    void takePending({}).then(({request}) => {
       if (!live) return;
       if (!request) { setJumpNote("No requested session. Search by name below."); return; }
       navigation.openAgent({ agentId: request.agentId });
-      return takePending({ clear: true });
+      if (request.requestId) return takePending({ ackId: request.requestId });
     }).catch(() => { if (live) setJumpNote("Could not retrieve the requested session."); });
     return () => { live = false; };
   }, [params.agentId, params.requested, navigation, takePending]);
