@@ -6,7 +6,7 @@ export default function contribute(client: PluginClientContext) {
   const a = client.addCommandCenterItem({
     id: "go-requested", title: "Go to requested session", icon: "ArrowRight",
     keywords: ["go", "focus", "jump", "session"], context: "global",
-    onSelect({ openScreen }) { openScreen({ screenId: "go" }); },
+    onSelect({ openScreen }) { openScreen({ screenId: "go", params: { requested: "yes" } }); },
   });
   const b = client.addCommandCenterItem({
     id: "go-search", title: "Go to session…", icon: "Search",

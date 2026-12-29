@@ -15,7 +15,7 @@ const goTool = defineAgentTool({
 });
 
 export default function contribute(server: PluginServerContext) {
-  server.handle(pendingGo, ({ clear }) => ({ request: takePending(Boolean(clear)) }));
+  server.handle(pendingGo, ({ ackId }) => ({ request: takePending(ackId) }));
   const removeTools = server.before("agent.session_open", ({ request }) => {
     if (request.purpose !== "interactive" || !["claude", "codex"].includes(request.provider)) return;
     return { ...request, tools: [...request.tools, goTool] };
