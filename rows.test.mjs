@@ -16,3 +16,13 @@ test("list active agents across pages and preserve host routing", async () => {
 test("reject cursor loops", async () => {
   await assert.rejects(listRows(host,async()=>({entries:[],pageInfo:{hasMore:true,nextCursor:"same"}})),/cursor/);
 });
+test("unmount cancels before the next page even when the SDK ignores abort", async () => {
+  const controller = new AbortController();
+  let calls = 0;
+  await assert.rejects(listRows(host, async () => {
+    calls++;
+    controller.abort();
+    return {entries:[],pageInfo:{hasMore:true,nextCursor:"next"}};
+  }, controller.signal), {name:"AbortError"});
+  assert.equal(calls,1);
+});
