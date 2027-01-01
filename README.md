@@ -3,13 +3,13 @@
 A Paseo plugin that jumps to a live Paseo agent session. It works in two ways:
 
 1. **Ask an agent.** The plugin adds a `go_to_session` tool to interactive Claude and Codex agent sessions. An agent uses it to queue a jump to a session (for example, "go to the paseo lead"). The tool only queues the jump: it never starts or messages a session. The user finishes the jump by opening the Command Center (`Ctrl+K`) and choosing **Go to requested session**.
-2. **Search.** The Command Center item **Go to session…** opens a search screen that lists non-archived agents from every online host. Typing filters by agent name, ID, host label, or working directory. Pressing Enter opens the first match, and clicking a row opens that session on its host.
+2. **Search.** The Command Center item **Go to session…** opens a search screen that lists non-archived agents from every online host. Typing filters by agent name, ID, host label, or working directory. Once all hosts finish loading, pressing Enter opens the first match, and clicking a row opens that session on its host.
 
 Requires Paseo `>=0.14.0` (see `paseo-plugin.json`).
 
 ## How it works
 
-1. `index.server.ts` registers the `go_to_session` agent tool and answers the `go.pending` RPC. The pending request is kept in memory, one per host (`server/state.ts`). It is removed only when the client acknowledges it with that request's own ID, so a late acknowledgement cannot clear a newer request.
+1. `index.server.ts` registers the `go_to_session` agent tool and answers the `go.pending` RPC. The pending request is kept in memory, one per host (`server/state.ts`). A new request replaces any previous pending request. Otherwise, it is removed only when the client acknowledges it with that request's own ID, so a late acknowledgement cannot clear a newer request.
 2. `index.client.tsx` adds the **Go to session** screen and the two Command Center items, **Go to requested session** and **Go to session…**.
 3. `client/go-screen.tsx` is the screen. It opens a requested or directly named agent, or lists and filters sessions from the online hosts.
 4. `shared/rows.ts` pages through each host's agent list (skipping archived agents) and ranks matches: exact title or ID first, then title prefix, then alphabetical order.
